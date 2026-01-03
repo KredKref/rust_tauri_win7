@@ -1,6 +1,9 @@
 npm install
 cargo install tauri-cli
 
+
+webview 使用的x86, 运行时切换到i686环境
+
 ### win7
 
 
@@ -49,6 +52,7 @@ rustup toolchain install nightly-i686-pc-windows-msvc
 #rustup default nightly-i686-pc-windows-msvc
 
 rustup default nightly-x86_64-pc-windows-msvc
+
 rustup default nightly-i686-pc-windows-msvc
 # 添加源码
 rustup component add rust-src
