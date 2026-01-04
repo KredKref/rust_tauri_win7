@@ -201,7 +201,10 @@ function scrollToBottom() {
 
 
 <style scoped>
-
+:deep(think) {
+  color: gray;
+  font-size: 0.8rem;
+}
 .llm_main {
   flex: 1; /* 占据剩余空间 */
   padding: 0;
