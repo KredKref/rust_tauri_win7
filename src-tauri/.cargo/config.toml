@@ -1,21 +1,22 @@
-[target.x86_64-win7-windows-msvc]
-rustflags = [
-  "-C", "target-feature=+crt-static",
-]
+#[target.x86_64-win7-windows-msvc]
+#rustflags = [
+#  "-C", "target-feature=+crt-static",
+#]
 #64位链接器链接32位程序
 #32位连接器容易内存溢出
-[target.i686-win7-windows-msvc]
-linker = "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x86/link.exe"
+#[target.i686-win7-windows-msvc]
+[target.x86_64-win7-windows-msvc]
+#linker = "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x86/link.exe"
 rustflags = [
      "-C", "target-feature=+crt-static",
      "-C", "link-arg=/SAFESEH:NO",
 #     # 1. 解决找不到 libucrt 的问题 (指向 SDK 的 ucrt 目录)
-     "-L", "native=C:/Program Files (x86)/Windows Kits/10/Lib/10.0.26100.0/ucrt/x86",
+#     "-L", "native=C:/Program Files (x86)/Windows Kits/10/Lib/10.0.26100.0/ucrt/x86",
     
 #     # 2. 解决可能找不到 kernel32.lib 等的问题 (指向 SDK 的 um 目录)
-     "-L", "native=C:/Program Files (x86)/Windows Kits/10/Lib/10.0.26100.0/um/x86",
+#     "-L", "native=C:/Program Files (x86)/Windows Kits/10/Lib/10.0.26100.0/um/x86",
 #     # 解决 libvcruntime 报错 (MSVC 路径 - 关键！)
-     "-L", "native=C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/lib/x86",
+#     "-L", "native=C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.44.35207/lib/x86",
 #     # 关键：直接指定补丁文件的绝对路径，不使用 -l 参数
-     "-C", "link-arg=D:/rust_projects/rust_tauri_win7/src-tauri/YY_Thunks_for_Win7.obj",
+     "-C", "link-arg=D:/rust-projects/rust_tauri_win7/src-tauri/YY_Thunks_for_Win7.obj",
 ]

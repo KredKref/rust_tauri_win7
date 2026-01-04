@@ -4,5 +4,5 @@
 //#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    rust_tauri_win7_lib::run()
+    rust_tauri_win7_lib::tauri_app::run()
 }

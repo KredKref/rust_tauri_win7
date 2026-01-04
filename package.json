@@ -1,5 +1,5 @@
 {
-  "name": "rust_tauri_win7",
+  "name": "rust_tarui_win7",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,13 +10,19 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "@harbour-enterprises/superdoc": "^0.26.0",
+    "@tauri-apps/api": "^2.9.0",
+    "clipboard": "^2.0.11",
+    "element-plus": "^2.9.11",
     "vue": "^3.5.13",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2"
+    "vue-router": "^4.5.1",
+    "vue3-json-viewer": "^2.4.0",
+    "yjs": "^13.6.19"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.9.6",
     "@vitejs/plugin-vue": "^5.2.1",
-    "vite": "^6.0.3",
-    "@tauri-apps/cli": "^2"
+    "vite": "^6.0.3"
   }
 }

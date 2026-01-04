@@ -12,6 +12,7 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "rust_tauri_win7",
         "width": 800,
         "height": 600
@@ -27,7 +28,7 @@
 	"windows": {
 		"webviewInstallMode": {
           "type": "fixedRuntime",
-          "path": "./Microsoft.WebView2.FixedVersionRuntime.107.0.1418.62.x86/"
+          "path": "./Microsoft.WebView2.FixedVersionRuntime.107.0.1418.62.x64/"
         }
     },
     "icon": [

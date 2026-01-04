@@ -6,9 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tauri + Vue 3 App</title>
   </head>
+  <style>
+      @font-face {
+          font-family: 'MyEmoji';
+          src: url('/twemoji.woff2') format('woff2');
+      }
+
+      body {
+          /* 确保在其他字体之后，这样只有在普通字体找不到字符时才使用表情字体 */
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "MyEmoji", sans-serif;
+      }
+  </style>
 
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="src/main.js"></script>
   </body>
 </html>

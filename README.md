@@ -8,6 +8,7 @@ webview 使用的x86, 运行时切换到i686环境
 
 
 webview离线包下载: https://github.com/westinyang/WebView2RuntimeArchive/releases?page=3
+使用107版本
 解压后放到src-tauri目录，
 tauri.conf配置中指定webview2目录
 
@@ -73,6 +74,7 @@ cargo tauri build --bundles nsis  -- --target i686-win7-windows-msvc -Zbuild-std
 
 只编译不打包
 cargo tauri build --no-bundle -- --target i686-win7-windows-msvc -Zbuild-std
+cargo tauri build --no-bundle -- --target x86_64-win7-windows-msvc -Zbuild-std
 
 
 打包可以使用 nsis对 i686-win7-windows-msvc/release的文件单独打包
