@@ -6,7 +6,7 @@ import UrlEncode from './UrlEncode.vue'
 import NowTime from './NowTime.vue'
 import Home from './Home.vue'
 import SuperDoc from './SuperDoc.vue'
-import QQQ from './QQQ.vue'
+import Embed from './Embed.vue'
 const MainContainer = () => import('./MainContainer.vue')
 
 // 定义路由
@@ -66,11 +66,11 @@ const routes = [{
                 title: 'SuperDoc'
             }
         },{
-            path: 'qqq',
-            name: 'QQQ',
-            component: QQQ,
+            path: 'embed',
+            name: 'Embed',
+            component: Embed,
             meta: {
-                title: 'QQQ'
+                title: 'Embed'
             }
         },
 

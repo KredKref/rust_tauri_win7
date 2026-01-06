@@ -1,3 +1,6 @@
+
+[env]
+ORT_SKIP_VERSION_CHECK = "true"
 #[target.x86_64-win7-windows-msvc]
 #rustflags = [
 #  "-C", "target-feature=+crt-static",

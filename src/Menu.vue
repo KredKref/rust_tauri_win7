@@ -52,12 +52,12 @@
         <span>SuperDoc</span>
       </el-menu-item>
 
-<!--      <el-menu-item index="4" @click="qqq">
+      <el-menu-item index="4" @click="embed">
         <el-icon>
           <DataLine/>
         </el-icon>
-        <span>QQQ</span>
-      </el-menu-item>-->
+        <span>文本转向量</span>
+      </el-menu-item>
     </el-menu>
   </div>
 
@@ -104,8 +104,8 @@ const superDoc = ()=>{
 const nowTime = ()=>{
   router.replace('/nowTime')
 }
-const qqq = ()=>{
-  router.replace('/qqq')
+const embed = ()=>{
+  router.replace('/embed')
 }
 </script>
 <style scoped>

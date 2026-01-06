@@ -32,6 +32,9 @@
           "path": "./Microsoft.WebView2.FixedVersionRuntime.107.0.1418.62.x64/"
         }
     },
+    "resources": [
+      "assets/**/*"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

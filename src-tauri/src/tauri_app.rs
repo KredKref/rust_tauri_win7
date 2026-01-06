@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 use crate::open_api::{greet_text, renshe_text};
 use std::sync::Arc;
 use std::time::Duration;
-use tauri::{Emitter, Manager, WebviewWindow, Window};
-use crate::qqq_tools;
+use tauri::{Emitter, Manager, WebviewWindow};
+use crate::{embed, lance};
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -46,13 +46,41 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
         //日期转时间戳
         106 => ((rust_common::date::timestr2date(&greet_msg.content).unwrap_or(0_i64)) / 1000)
             .to_string(),
-        107 => serde_json::to_string(&qqq_tools::get_latest_qqq_data().await.unwrap_or(vec![]))
-            .unwrap_or("[]".into()),
-        108 => serde_json::to_string(&qqq_tools::rsi_14().await.unwrap_or(vec![]))
-            .unwrap_or("[]".into()),
-        109 => serde_json::to_string(&qqq_tools::sam50_200().await.unwrap_or(vec![0., 0.])).unwrap_or("[]".into()),
-        110 => serde_json::to_string(&qqq_tools::y_sam50_200().await.unwrap_or(vec![0., 0.])).unwrap_or("[]".into()),
-        111 => qqq_tools::et_time(),
+        110=>{
+            let model_r = embed::EmbedModel::new();
+            match model_r {
+                Ok(mut model) =>{
+                    let vec_r = model.embed_passages(&vec![greet_msg.content]);
+                    match vec_r {
+                        Ok(vec) => {
+                            let json_string = serde_json::to_string(&vec);
+                            let s = if let Ok(res) = json_string {
+                                res
+                            }else {
+                                json_string.unwrap_err().to_string()
+                            };
+                            s
+                        }
+                        Err(e) => {
+                            e.to_string()
+                        }
+                    }
+                },
+                Err(e)=>{
+                    e.to_string()
+                }
+            }
+
+        }
+        //建库
+        111=>{
+            let lance_r = lance::db_demo::demo(&greet_msg.content).await;
+            if let Err(err) = lance_r {
+                err.to_string()
+            }else{
+                "success".to_string()
+            }
+        }
         _ => "".into(),
     }
 }
