@@ -58,6 +58,14 @@
         </el-icon>
         <span>文本转向量</span>
       </el-menu-item>
+      <el-menu-item index="5" @click="ocr">
+        <el-icon>
+          <DataLine/>
+        </el-icon>
+        <span>ocr</span>
+      </el-menu-item>
+
+
     </el-menu>
   </div>
 
@@ -106,6 +114,9 @@ const nowTime = ()=>{
 }
 const embed = ()=>{
   router.replace('/embed')
+}
+const ocr = ()=>{
+  router.replace('/ocr')
 }
 </script>
 <style scoped>

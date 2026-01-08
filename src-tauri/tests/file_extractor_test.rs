@@ -8,7 +8,6 @@ mod test {
     use std::{fs, sync::Arc};
 
     use log::info;
-    use rust_common::log_util::init_log;
     use tokio::{runtime::Builder, sync::mpsc};
     use rust_tauri_win7_lib::file_scanner::file_extractor::{extract_file, remove_out_dir_all};
     use rust_tauri_win7_lib::file_scanner::{file_text_extractor, is_compress_file};
@@ -33,7 +32,6 @@ mod test {
         let r = cre_runtime();
         let s = rust_common::date::get_sys_timestamp_millis();
         let r = r.block_on(async {
-            init_log("log4rs.yaml").unwrap();
             info!("日志初始化完成");
             let (tx, mut rx) = mpsc::channel::<String>(1000); // 创建通道，设置缓冲区大小
 
@@ -67,7 +65,7 @@ mod test {
         let r = cre_runtime();
         let s = rust_common::date::get_sys_timestamp_millis();
         let r = r.block_on(async {
-            init_log("log4rs.yaml").unwrap();
+
             info!("日志初始化完成");
             let (tx, mut rx) = mpsc::channel::<String>(1000); // 创建通道，设置缓冲区大小
 

@@ -6,11 +6,12 @@ use crate::llm::{gui_ji, huo_shan, ollama, ChatParam, Message};
 use rust_common::http::HttpClient;
 use serde::{Deserialize, Serialize};
 
-use crate::open_api::{greet_text, renshe_text};
+
+use crate::{embed, u_search};
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{Emitter, Manager, WebviewWindow};
-use crate::{embed, lance};
+use crate::paddleocr::paddle_ocr;
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -46,41 +47,52 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
         //日期转时间戳
         106 => ((rust_common::date::timestr2date(&greet_msg.content).unwrap_or(0_i64)) / 1000)
             .to_string(),
-        110=>{
+        110 => {
             let model_r = embed::EmbedModel::new();
             match model_r {
-                Ok(mut model) =>{
+                Ok(mut model) => {
                     let vec_r = model.embed_passages(&vec![greet_msg.content]);
                     match vec_r {
                         Ok(vec) => {
                             let json_string = serde_json::to_string(&vec);
                             let s = if let Ok(res) = json_string {
                                 res
-                            }else {
+                            } else {
                                 json_string.unwrap_err().to_string()
                             };
                             s
                         }
-                        Err(e) => {
-                            e.to_string()
-                        }
+                        Err(e) => e.to_string(),
                     }
-                },
+                }
+                Err(e) => e.to_string(),
+            }
+        }
+        //建库
+        111 => {
+            let r =u_search::demo::engine_demo(&greet_msg.content);
+            if let Err(e) = r {
+                return e.msg;
+            }
+            "success".to_string()
+        }
+        112 => {
+            let _ =u_search::demo::query_demo();
+            "success".to_string()
+        }
+        //ocr测试
+        120 => {
+            let r = paddle_ocr::ocr_img_demo(&greet_msg.content);
+            match r {
+                Ok(res) => {
+                    serde_json::to_string_pretty(&res).unwrap_or("转json失败".into())
+                }
                 Err(e)=>{
                     e.to_string()
                 }
             }
+        }
 
-        }
-        //建库
-        111=>{
-            let lance_r = lance::db_demo::demo(&greet_msg.content).await;
-            if let Err(err) = lance_r {
-                err.to_string()
-            }else{
-                "success".to_string()
-            }
-        }
         _ => "".into(),
     }
 }
@@ -136,21 +148,12 @@ fn handle_msg(msg: GreetMsg, app: tauri::AppHandle) -> Result<(), Box<dyn std::e
 }
 ///生成问候语
 fn handle_greet_text_msg(msg: GreetMsg, app: tauri::AppHandle) {
-    let app_state = app.state::<AppState>();
-    let http_client = app_state.http_client.clone();
+
     tauri::async_runtime::spawn(async move {
-        let r = match msg.code {
-            2 => greet_text(&http_client).await,
-            3 => renshe_text(&http_client).await,
-            _ => Err(format!("未知消息码{}", msg.code).into()),
-        };
-        if let Err(e) = r {
-            log::error!("接口异常:{}", e);
-            return;
-        }
+
         let msg = GreetMsg {
             code: msg.code,
-            content: r.unwrap(),
+            content: "ok".to_string(),
         };
         let r = app.emit(BACKEND_MSG_EVENT, msg);
         if let Err(e) = r {
@@ -234,14 +237,13 @@ pub struct AppState {
 ///@Author: DengLibin
 ///@Date: Create in 2025-05-22 14:33:41
 ///@Description: 运行
-pub fn run(){
+pub fn run() {
     tauri::Builder::default()
         //管理全局状态
         .manage(AppState {
             http_client: Arc::new(HttpClient::new()),
         })
         .setup(|app| {
-
             let window = app.get_webview_window("main").unwrap();
             #[cfg(debug_assertions)] // only include this code on debug builds
             {

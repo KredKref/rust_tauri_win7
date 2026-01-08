@@ -19,19 +19,24 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 rust_common = { path = "../../rust_common", default-features = false, features = [
+    "tracing_log",
     "date",
-    "log_util",
     "http_",
     "office_text_extractor",
     "markdown_parse",
     "url_code",
     "tokio_file",
     "file_util",
-    "base_64"
+    "vec_util",
+    "base_64",
 ] }
 native-tls = { version = "=0.2.13" }
 log = "0.4.20"
-log4rs = "1.3.0"
+tracing = {version = "0.1.44", optional = true}
+tracing-subscriber = { version = "0.3", features = [ "fmt", "env-filter" ] }
+tracing-appender = {version = "0.2.4"}
+
+
 tauri = { version = "=2.9.5", features = ["devtools"] }
 tauri-plugin-opener = "=2.5.2"
 serde = { version = "=1.0.228", features = ["derive"] }
@@ -51,7 +56,7 @@ chrono-tz = { version = "0.9.0"}
 #依赖2.0.0-rc.9 包装onnxruntime 1.20
 fastembed = "=4.9.1"
 
-#onnx 模型运行环境
+#onnx 模型运行环境 paddleocr, 转向量都要用到该运行库
 #默认 copy-dylibs把库打包到exe中  换成 load-dynamic， 手动下载dll放到编译后的exe所在目录
 #onnx运行环境下载地址 https://github.com/microsoft/onnxruntime
 ##包装onnxruntime 1.22
@@ -59,36 +64,38 @@ fastembed = "=4.9.1"
 
 #包装onnxruntime 1.20
 # 支持win7版本: https://github.com/yycmagic/onnxruntime-for-win7
-ort = { version = "=2.0.0-rc.9", default-features = false, features = ["download-binaries", "load-dynamic", "ndarray", "half"] }
+ort = { version = "=2.0.0-rc.9", default-features = false, features = ["load-dynamic", "ndarray", "half"] }
 
 #向量库
-lancedb = "=0.22.3"
-ahash = "=0.8.12"
-arrow = "=56.2.0"
-arrow-array = "=56.2.0"
-arrow-schema = "=56.2.0"
-futures = "0.3.31"
+#lancedb 需要cpu有avx2指令 老旧cpu不支持，可以存储和建索引，不能检索
+#lancedb = { version = "=0.22.3", default-features = false }
+#lzma-sys = { version = "*", features = ["static"] }
+#ahash = "=0.8.12"
+#arrow = "=56.2.0"
+#arrow-array = "=56.2.0"
+#arrow-schema = "=56.2.0"
+#futures = "0.3.31"
 
 snowflaker = "0.3.6"
 
 encoding = { version = "0.2.33" }
 
-
-
+#pdfium库，下载地址：https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium/6555  107版，支持win7
 pdfium-render = "=0.8.22"
 image = "0.25.6"
-## use yy-thunks and vc-ltl5 on Windows 7
-#[target.'cfg(target_family = "windows")'.dependencies]
-#oldwin-targets = { version = "0.1.1", default-features = false, features = [
-#  "win7",
-#  "yy-thunks",
-#  "vc-ltl5",
-#] }
-#
-#[target.'cfg(target_family = "windows")'.build-dependencies]
-## use yy-thunks and vc-ltl5 on Windows 7
-#oldwin = { version = "0.1.3", default-features = false, features = [
-#  "win7",
-#  "yy-thunks",
-#  "vc-ltl5",
-#] }
+
+
+imageproc = "0.25"
+ndarray = "0.16"
+thiserror = "1.0.56"
+half = "=2.4.1"
+icu_provider = "=1.5.0"
+
+image-webp = "=0.2.0"
+bitstream-io = "=2.3.0"
+#向量库
+usearch = "2.23.0"
+num_cpus = "1.17.0"
+rayon = "=1.10.0"
+
+

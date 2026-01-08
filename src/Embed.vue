@@ -12,9 +12,15 @@ const embed = () => {
   })
 }
 
-const createLanceDb = () => {
+const createVectorDb = () => {
   //101:base64解码 102：base64编码
   greet_content({"code": 111, "content": pdfPath.value}).then(res => {
+    resultText.value = res
+  })
+}
+const testDbSearch = () => {
+  //101:base64解码 102：base64编码
+  greet_content({"code": 112, "content": ""}).then(res => {
     resultText.value = res
   })
 }
@@ -27,7 +33,8 @@ const createLanceDb = () => {
   <h2>lancedb向量库</h2>
   <el-text>语料文件路径(pdf)</el-text>
   <el-input v-model="pdfPath" style="width: 240px" placeholder="Please input" />
-  <el-button type="primary" plain @click="createLanceDb">测试lanceDb</el-button>
+  <el-button type="primary" plain @click="createVectorDb">测试</el-button>
+  <el-button type="primary" plain @click="testDbSearch">测试向量检索</el-button>
 
   <h2>转向量</h2>
   <textarea v-model="textContent"></textarea>

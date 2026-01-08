@@ -140,17 +140,18 @@ async fn extract_txt(file_path: &str) -> GlobalResult<String> {
 
     //非文本文件
     if !is_text_file(file_path).await? {
-        let file_path_1 = file_path.to_string();
+        return Ok("".into());
+       /* let file_path_1 = file_path.to_string();
         let r = tokio::task::spawn_blocking(move || {
-            // let r = arc_extractor.extract_file_to_string(&file_path_1);
-            //
-            // if let Ok(content) = r {
-            //     return content.0;
-            // }
+            let r = arc_extractor.extract_file_to_string(&file_path_1);
+
+            if let Ok(content) = r {
+                return content.0;
+            }
             return "".to_string();
         })
             .await;
-        return to_global_result(r);
+        return to_global_result(r);*/
     }
     // 打开文件
     let mut file = to_global_result(File::open(file_path).await)?;

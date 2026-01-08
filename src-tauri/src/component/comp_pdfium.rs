@@ -38,7 +38,7 @@ pub fn get_page_text(pdf_path: &str) -> Result<Vec<PageText>, Box<dyn std::error
     let mut page_texts = vec![];
 
     let mut page_index = 0;
-    for mut page in (document.pages_mut()).iter() {
+    for  page in (document.pages_mut()).iter() {
         page_index += 1;
         // 获取文本页对象
         let text_page = page.text()?;
@@ -71,7 +71,7 @@ pub fn demo(pdf_path: &str) -> Result<(), Box<dyn std::error::Error>> {
     let mut document: PdfDocument<'_> = pdfium.load_pdf_from_file(pdf_path, None)?;
     info!("打开pdf成功");
 
-    let symbol_fonts = document.fonts_mut().symbol();
+    // let symbol_fonts = document.fonts_mut().symbol();
 
     // 获取第一个页面
     // let page = document.pages().get(0)?;
@@ -123,7 +123,6 @@ pub fn demo(pdf_path: &str) -> Result<(), Box<dyn std::error::Error>> {
         }
 
         info!("元素数量:{}", recs.len());
-        let mut index = 0_usize;
 
         for rect in recs {
             // 在页面上绘制文本
@@ -143,7 +142,6 @@ pub fn demo(pdf_path: &str) -> Result<(), Box<dyn std::error::Error>> {
                 Some(PdfPoints::new(1.0)),
                 None,
             )?;
-            index += 1;
         }
     }
     document.save_to_file("example.pdf")?;

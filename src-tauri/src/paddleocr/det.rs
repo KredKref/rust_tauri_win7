@@ -1,4 +1,4 @@
-use crate::{error::PaddleOcrResult, PaddleOcrError};
+use crate::paddleocr::{error::PaddleOcrResult, error::PaddleOcrError};
 use image::{DynamicImage, GenericImageView, GrayImage, Luma};
 use imageproc::{point::Point, rect::Rect};
 use ndarray::{Array, ArrayBase, Dim, OwnedRepr};

@@ -5,7 +5,7 @@ use ort::execution_providers::CUDAExecutionProvider;
 use ort::inputs;
 use ort::session::{builder::SessionBuilder, Session};
 use ort::session::builder::GraphOptimizationLevel;
-use crate::{error::PaddleOcrResult, PaddleOcrError};
+use crate::paddleocr::{error::PaddleOcrResult, error::PaddleOcrError};
 
 pub struct Rec {
     model: Session,

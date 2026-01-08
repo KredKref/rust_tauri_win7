@@ -1,8 +1,12 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 
+// 隐藏控制台配置
 //#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::env;
+use log::{info, warn};
+use ort::info;
+use tracing_appender::non_blocking::WorkerGuard;
 
 #[cfg(target_os = "windows")]
 fn bypass_ort_check() {
@@ -10,16 +14,21 @@ fn bypass_ort_check() {
     env::set_var("ORT_SKIP_VERSION_CHECK", "true");
 }
 
-fn init() -> Result<(), Box<dyn std::error::Error>> {
+fn init() -> Result<WorkerGuard, Box<dyn std::error::Error>> {
     bypass_ort_check();
-    let _ = rust_common::log_util::init_log("log4rs.yaml")?;
-    Ok(())
+    let guard = rust_common::tracing_log::init_log("logs", "app.log");
+
+    Ok(guard)
 }
 
 fn main() {
-    if let Err(e) = init() {
+    let r = init();
+    if let Err(e) = r {
         eprintln!("error: {}", e);
         return;
     }
+    let _guard = r.unwrap();
+
+
     rust_tauri_win7_lib::tauri_app::run()
 }

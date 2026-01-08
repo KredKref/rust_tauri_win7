@@ -7,6 +7,7 @@ import NowTime from './NowTime.vue'
 import Home from './Home.vue'
 import SuperDoc from './SuperDoc.vue'
 import Embed from './Embed.vue'
+import Ocr from './Ocr.vue'
 const MainContainer = () => import('./MainContainer.vue')
 
 // 定义路由
@@ -71,6 +72,13 @@ const routes = [{
             component: Embed,
             meta: {
                 title: 'Embed'
+            }
+        },{
+            path: 'ocr',
+            name: 'ocr',
+            component: Ocr,
+            meta: {
+                title: 'ocr'
             }
         },
 

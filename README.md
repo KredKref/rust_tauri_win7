@@ -2,21 +2,24 @@ npm install
 cargo install tauri-cli
 
 
-webview 使用的x86, 运行时切换到i686环境
 
 ### win7
 
+pdfium-render 要 pdfium库 pdfium.dll(so)
+下载地址:https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium/6555
+使用107版本
 
 webview离线包下载: https://github.com/westinyang/WebView2RuntimeArchive/releases?page=3
-使用107版本
+使用107版本兼容win7
+
 解压后放到src-tauri目录，
 tauri.conf配置中指定webview2目录
 
+
 onnx运行环境下载地址 https://github.com/microsoft/onnxruntime
 
-包装onnxruntime 1.20
-
-支持win7版本: https://github.com/yycmagic/onnxruntime-for-win7
+win7版本 onnxruntime 1.20
+https://github.com/yycmagic/onnxruntime-for-win7
 
 win7需要安装sp1更新包和vc库，更新包在百度网盘 win7-update-sp1.zip
 

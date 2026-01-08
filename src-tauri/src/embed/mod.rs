@@ -16,7 +16,8 @@ impl EmbedModel {
     pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
 
         let model = TextEmbedding::try_new(
-            //使用bge-small-zh-v1.5 模型,  https://huggingface.co/Xenova/bge-small-zh-v1.5/resolve/main/onnx/model.onnx
+
+            //自动下载模型
             InitOptions::new(EmbeddingModel::BGESmallZHV15)
                 .with_show_download_progress(true)
                 .with_cache_dir("assets/embed_model".into()),
