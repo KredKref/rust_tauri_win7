@@ -141,7 +141,8 @@ pub async fn search_index(
         .nprobes(30) //同时搜索最近的 30 个簇
         // Override the default of None to apply a refine step
         .refine_factor(10) //先拿 150 (15*10)个候选，再用原始数据对比，精度会大幅提升
-        .select(Select::Columns(vec![FIELD_ID.into()])) //指定查询字段
+        .select(Select::Columns(vec![FIELD_ID.into(),"_distance".into()])) //指定查询字段
+
         .execute()
         .await?;
 
