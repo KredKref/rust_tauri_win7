@@ -6,12 +6,11 @@ use crate::llm::{gui_ji, huo_shan, ollama, ChatParam, Message};
 use rust_common::http::HttpClient;
 use serde::{Deserialize, Serialize};
 
-
+use crate::paddleocr::paddle_ocr;
 use crate::{embed, u_search};
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{Emitter, Manager, WebviewWindow};
-use crate::paddleocr::paddle_ocr;
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -70,26 +69,22 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
         }
         //建库
         111 => {
-            let r =u_search::demo::engine_demo(&greet_msg.content);
+            let r = u_search::demo::engine_demo(&greet_msg.content);
             if let Err(e) = r {
-                return e.msg;
+                return e.to_string();
             }
             "success".to_string()
         }
         112 => {
-            let _ =u_search::demo::query_demo();
+            let _ = u_search::demo::query_demo();
             "success".to_string()
         }
         //ocr测试
         120 => {
             let r = paddle_ocr::ocr_img_demo(&greet_msg.content);
             match r {
-                Ok(res) => {
-                    serde_json::to_string_pretty(&res).unwrap_or("转json失败".into())
-                }
-                Err(e)=>{
-                    e.to_string()
-                }
+                Ok(res) => serde_json::to_string_pretty(&res).unwrap_or("转json失败".into()),
+                Err(e) => e.to_string(),
             }
         }
 
@@ -148,9 +143,7 @@ fn handle_msg(msg: GreetMsg, app: tauri::AppHandle) -> Result<(), Box<dyn std::e
 }
 ///生成问候语
 fn handle_greet_text_msg(msg: GreetMsg, app: tauri::AppHandle) {
-
     tauri::async_runtime::spawn(async move {
-
         let msg = GreetMsg {
             code: msg.code,
             content: "ok".to_string(),

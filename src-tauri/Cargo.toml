@@ -35,6 +35,8 @@ log = "0.4.20"
 tracing = {version = "0.1.44", optional = true}
 tracing-subscriber = { version = "0.3", features = [ "fmt", "env-filter" ] }
 tracing-appender = {version = "0.2.4"}
+tracing-error = "0.2.1"
+anyhow = "1.0.100"
 
 
 tauri = { version = "=2.9.5", features = ["devtools"] }
@@ -97,5 +99,3 @@ bitstream-io = "=2.3.0"
 usearch = "2.23.0"
 num_cpus = "1.17.0"
 rayon = "=1.10.0"
-
-

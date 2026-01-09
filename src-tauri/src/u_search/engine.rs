@@ -2,11 +2,14 @@
 //!@date 2026/1/8 15:39
 //!@desc
 
-use std::fs;
+use anyhow::anyhow;
 use log::{error, info};
 use rayon::prelude::*;
 use rayon::ThreadPool;
-use rust_common::global::{GlobalError, GlobalResult, ToGlobalResult};
+use rust_common::any_result::AnyResult;
+use rust_common::any_result::ToAnyResult;
+
+use std::fs;
 use std::sync::OnceLock;
 use usearch::{Index, IndexOptions, MetricKind, ScalarKind};
 
@@ -65,7 +68,7 @@ impl USearchEngine {
     /// 创建或加载索引
     /// @index_path 文件存储路径
     /// @dim 向量维度 创建时是多少，后续使用不能变
-    pub fn load_or_create_index(index_path: &str, dim: usize) -> GlobalResult<Self> {
+    pub fn load_or_create_index(index_path: &str, dim: usize) -> AnyResult<Self> {
         // 1. 统一配置参数 (必须与保存时的参数完全一致)
         let mut options = IndexOptions::default();
         //向量维度
@@ -90,27 +93,27 @@ impl USearchEngine {
         options.quantization = ScalarKind::F16;
 
         // 2. 在内存中初始化索引对象
-        let index = Index::new(&options).to_global_result()?;
+        let index = Index::new(&options).to_any_result()?;
 
         // 3. 检查文件是否存在
         let path = std::path::Path::new(index_path);
         if path.exists() {
             // 如果存在，从磁盘加载数据到内存
             // 注意：load 会将整个文件读入 RAM，以便后续可以进行 .add() 操作
-            index.load(index_path).to_global_result()?;
+            index.load(index_path).to_any_result()?;
             info!("成功加载现有索引，当前包含 {} 条向量", index.size());
         } else {
             // 1. 获取父级路径 (path/to/my/deep/folder)
             if let Some(parent) = path.parent() {
                 // 2. 递归创建所有父文件夹
-                fs::create_dir_all(parent).to_global_result()?;
+                fs::create_dir_all(parent).to_any_result()?;
             }
             // 如果不存在，预留一个初始空间并保存一个空索引文件
             //预留内存空间 （插入数据时，可以根据数据量大小调整）
             //512 维 F16 向量的内存
             //10 万条约 100MB   50 万条：约 500MB   100 万条：约1GB    500万条：约 5GB
-            index.reserve(10_000).to_global_result()?;
-            index.save(index_path).to_global_result()?;
+            index.reserve(10_000).to_any_result()?;
+            index.save(index_path).to_any_result()?;
             info!("未发现现有索引，已创建新索引文件");
         }
         Ok(USearchEngine {
@@ -121,7 +124,7 @@ impl USearchEngine {
         })
     }
     /// 内部私有方法：获取线程池，如果不存在则初始化
-    fn get_or_init_pool(&self, threads: usize) -> GlobalResult<&ThreadPool> {
+    fn get_or_init_pool(&self, threads: usize) -> AnyResult<&ThreadPool> {
         // 1. 快速路径：如果已经初始化，直接返回引用
         if let Some(pool) = self.pool.get() {
             return Ok(pool);
@@ -131,7 +134,7 @@ impl USearchEngine {
         let pool = rayon::ThreadPoolBuilder::new()
             .num_threads(threads)
             .build()
-            .to_global_result()?; // 错误被包装并抛出
+            .to_any_result()?; // 错误被包装并抛出
 
         // 3. 尝试放入 OnceLock。
         // set 可能会失败（如果在上面计算期间，另一个线程抢先 set 了），
@@ -143,12 +146,12 @@ impl USearchEngine {
         if let Some(p) = p.as_ref() {
             Ok(p)
         } else {
-            Err(GlobalError::new("线程池创建失败".to_string()))
+            Err(anyhow!("{}", "线程池创建失败"))
         }
     }
 
     ///插入数据
-    pub fn insert_vector(&self, vectors: &Vec<VectorItem>) -> GlobalResult<()> {
+    pub fn insert_vector(&self, vectors: &Vec<VectorItem>) -> AnyResult<()> {
         let start = rust_common::date::get_chrono_timestamp_millis();
         if vectors.is_empty() {
             return Ok(());
@@ -157,7 +160,7 @@ impl USearchEngine {
 
         // 1. 关键优化：根据当前已有量 + 本次新增量，提前预留内存
         let new_capacity = self.index.size() + vectors.len();
-        self.index.reserve(new_capacity).to_global_result()?;
+        self.index.reserve(new_capacity).to_any_result()?;
 
         // 2. 循环添加
         // for item in vectors {
@@ -173,7 +176,7 @@ impl USearchEngine {
         self.index
             .reserve_capacity_and_threads(self.index.size() + vectors.len(), threads)
             .unwrap();
-        let pool = self.get_or_init_pool(threads).to_global_result()?;
+        let pool = self.get_or_init_pool(threads).to_any_result()?;
         //并行插入 阻塞式
         pool.install(|| {
             // 这里的 into_par_iter 会自动发现它运行在 pool 这个环境中
@@ -188,9 +191,7 @@ impl USearchEngine {
 
         // 3. 持久化到磁盘
         // 注意：save 是覆盖式写入，会将内存中全量数据写入磁盘
-        self.index
-            .save(self.index_path.as_str())
-            .to_global_result()?;
+        self.index.save(self.index_path.as_str()).to_any_result()?;
         let end = rust_common::date::get_chrono_timestamp_millis();
         info!(
             "成功插入 {} 条数据并保存,耗时:{}/ms，当前索引总量: {}",
@@ -211,17 +212,20 @@ impl USearchEngine {
         query_vector: &Vec<f32>,
         count: usize,
         threshold: f32,
-    ) -> GlobalResult<Vec<(u64, f32)>> {
+    ) -> AnyResult<Vec<(u64, f32)>> {
         // 1. 核心优化：确保输入向量维度匹配，避免底层 Panic 或错误结果
         if query_vector.len() != self.index.dimensions() {
-            let e = GlobalError::new(format!(
-                "维度不匹配: 期望 {}, 实际 {}",
-                self.index.dimensions(),
-                query_vector.len()
-            ));
+            let e = anyhow!(
+                "{}",
+                format!(
+                    "维度不匹配: 期望 {}, 实际 {}",
+                    self.index.dimensions(),
+                    query_vector.len()
+                )
+            );
             return Err(e);
         }
-        let results = self.index.search(query_vector, count).to_global_result()?;
+        let results = self.index.search(query_vector, count).to_any_result()?;
         //返回key和距离
         let r = results
             .keys

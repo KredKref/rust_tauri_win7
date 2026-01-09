@@ -4,8 +4,6 @@
 //#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::env;
-use log::{info, warn};
-use ort::info;
 use tracing_appender::non_blocking::WorkerGuard;
 
 #[cfg(target_os = "windows")]
@@ -22,13 +20,16 @@ fn init() -> Result<WorkerGuard, Box<dyn std::error::Error>> {
 }
 
 fn main() {
+    // 在初始化任何日志逻辑之前执行
+    if std::env::var("RUST_BACKTRACE").is_err() {
+        std::env::set_var("RUST_BACKTRACE", "1");
+    }
     let r = init();
     if let Err(e) = r {
         eprintln!("error: {}", e);
         return;
     }
     let _guard = r.unwrap();
-
 
     rust_tauri_win7_lib::tauri_app::run()
 }
