@@ -2,6 +2,25 @@ npm install
 cargo install tauri-cli
 
 
+### extractous
+1.需要配置GRAALVM_HOME(将java版本的tika编译为本地库) 环境变量
+GRAALVM_HOME = D:\program\graalvm-jdk-23_windows-x64_bin\graalvm-jdk-23.0.1+11.1
+
+2.编译时会下载gradle, 开代理（虚拟网卡）
+
+或：
+修改用户目录的\.cargo\registry\src\rsproxy.cn-8f6827c7555bfaf8\extractous-0.2.0\tika-native\gradle\wrapper\gradle-wrapper.properties
+中的distributionUrl这个配置，改成自己的可访问的地址
+或修改项目目录的target目录下 如：target/debug/build/extractous-8600365d51045255/out/tika-native/gradle/wrapper/gradle-wrapper.properties
+
+
+cargo build --target x86_64-win7-windows-msvc -Zbuild-std --release
+win7环境构建，缺少windows.lib，在这个目录:
+
+C:\\Users\\denglibin\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\windows_x86_64_msvc-0.42.2\\lib\\windows.lib
+
+拷贝到项目目录再构建
+
 
 ### win7
 
@@ -104,6 +123,6 @@ $env:ORT_PREFER_DYNAMIC_LINK = "true"
 ```sh
 
 cargo tauri build --no-bundle -- --target i686-win7-windows-msvc -Zbuild-std
-cargo tauri build --no-bundle -- --target x86_64-win7-windows-msvc -Zbuild-std
+cargo tauri build --no-bundle -- --target x86_64-win7-windows-msvc  -Zbuild-std
 
 ```

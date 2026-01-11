@@ -6,7 +6,7 @@ use std::{path::Path, sync::Arc};
 
 use encoding::{all::GBK, DecoderTrap, Encoding};
 
-use log::error;
+use log::{error, info};
 use rust_common::global::{to_global_result, GlobalResult};
 use tokio::{
     fs::{self, File},
@@ -16,9 +16,20 @@ use tokio::{
 
 use super::is_compress_file;
 
+use extractous::Extractor;
+use lazy_static::lazy_static;
+
+lazy_static! {
+
+    //内容提取器， 最长 50_000
+    static ref arc_extractor: Arc<Extractor> = Arc::new(Extractor::new().set_extract_string_max_length(500_000));
+}
+
 /// @Author: DengLibin
 /// @Date: Create in 2024-07-31 11:51:55
 /// @Description: 提取文件内容 docx, pptx, xlsx, pdf, 文件文件
+///
+///
 
 #[derive(Debug)]
 pub struct FileText {
@@ -55,7 +66,7 @@ pub async fn spawn_extract_text(file_path: String, text_sender: Arc<Sender<FileT
             file_path,
             text_sender,
         })
-            .await;
+        .await;
         if r.is_err() {
             error!("提取文件内容异常:{}", r.err().unwrap());
         }
@@ -133,26 +144,37 @@ async fn extract_utf8_txt(file_path: &str) -> GlobalResult<String> {
 /// @Date: Create in 2024-07-31 13:44:53
 /// @Description: 读取文本
 async fn extract_txt(file_path: &str) -> GlobalResult<String> {
+    info!("提取文件:{}", file_path);
     //压缩文件
     if is_compress_file(file_path) {
+        info!("压缩文件:{}", file_path);
         return Ok("".into());
     }
 
-    //非文本文件
-    if !is_text_file(file_path).await? {
-        return Ok("".into());
-       /* let file_path_1 = file_path.to_string();
-        let r = tokio::task::spawn_blocking(move || {
-            let r = arc_extractor.extract_file_to_string(&file_path_1);
+    let b = is_text_file(file_path).await?;
+    if b {
 
-            if let Ok(content) = r {
-                return content.0;
-            }
-            return "".to_string();
-        })
-            .await;
-        return to_global_result(r);*/
+        return extract_text_file(file_path).await;
     }
+
+    let file_path_1 = file_path.to_string();
+    let r = tokio::task::spawn_blocking(move || {
+        let r = arc_extractor.extract_file_to_string(&file_path_1);
+
+        if let Ok(content) = r {
+            return content.0;
+        } else {
+            error!("extarctor提取异常: {}", r.unwrap_err());
+        }
+        return "".to_string();
+    })
+    .await;
+    return to_global_result(r);
+}
+
+
+///提取文本文件内容
+async fn extract_text_file(file_path: &str) -> GlobalResult<String> {
     // 打开文件
     let mut file = to_global_result(File::open(file_path).await)?;
 
@@ -205,7 +227,7 @@ async fn extract_officex(file_path: String, ext_name: String) -> GlobalResult<St
 
         r
     })
-        .await; //等待完成
+    .await; //等待完成
 
     to_global_result(r)?
 }
@@ -237,15 +259,31 @@ fn is_utf8(buffer: &[u8]) -> bool {
 pub async fn is_text_file(file_path: &str) -> GlobalResult<bool> {
     let mut file = to_global_result(File::open(file_path).await)?;
 
-    let mut buffer = [0_u8; 1024]; // 读取前1024字节
+    let mut buffer = [0_u8; 1024]; // 通常 1KB 足够判断
     let read_size = to_global_result(file.read(&mut buffer).await)?;
 
-    // 检查是否包含大量非打印字符
-    let non_printable_count = buffer[..read_size]
+    // 1. 空文件通常视为文本文件
+    if read_size == 0 {
+        return Ok(true);
+    }
+
+    let buf_subset = &buffer[..read_size];
+
+    // 2. 核心判定：如果包含 NULL 字节，几乎确定是二进制文件
+    if buf_subset.contains(&0) {
+        return Ok(false);
+    }
+
+    // 3. 统计非打印字符
+    let non_printable_count = buf_subset
         .iter()
-        .filter(|&&byte| byte < 0x09 || (byte > 0x0D && byte < 0x20)) // 非打印字符范围
+        .filter(|&&byte| {
+            // 排除常用的空白符: Tab(9), LF(10), VT(11), FF(12), CR(13)
+            byte < 0x09 || (byte > 0x0D && byte < 0x20)
+        })
         .count();
 
-    // 如果非打印字符超过阈值，比如10%，则认为是二进制文件
-    Ok(non_printable_count < read_size / 10)
+    // 4. 改进的阈值算法：对于小文件，允许少量干扰
+    // 或者使用更宽松的比例
+    Ok(non_printable_count * 10 < read_size)
 }

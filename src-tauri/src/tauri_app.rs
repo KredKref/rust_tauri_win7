@@ -2,6 +2,7 @@
 //!@Date: Create in 2025-05-22 14:32:35
 //!@Description: tauri启动
 
+use crate::file_scanner::file_text_extractor::{self, FileText};
 use crate::llm::{gui_ji, huo_shan, ollama, ChatParam, Message};
 use rust_common::http::HttpClient;
 use serde::{Deserialize, Serialize};
@@ -11,6 +12,7 @@ use crate::{embed, u_search};
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{Emitter, Manager, WebviewWindow};
+use tokio::sync::mpsc;
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -94,11 +96,11 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
 
 //js端调用: let res = await invoke("greet_msg", { jsonMsg: msg });
 #[tauri::command]
-fn greet_msg(json_msg: GreetMsg, app: tauri::AppHandle) -> String {
+async fn greet_msg(json_msg: GreetMsg, app: tauri::AppHandle) -> String {
     tauri::async_runtime::spawn(async move {
         // log::info!("消息: {:?}", json_msg);
         // app.emit_all(BACKEND_MSG_EVENT, json!(json_msg)).unwrap();
-        let r = handle_msg(json_msg, app);
+        let r = handle_msg(json_msg, app).await;
         if let Err(e) = r {
             log::error!("消息处理异常:{}", e);
         }
@@ -126,7 +128,10 @@ fn start_timer(window: WebviewWindow) {
 }
 
 ///消息处理
-fn handle_msg(msg: GreetMsg, app: tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+async fn handle_msg(
+    msg: GreetMsg,
+    app: tauri::AppHandle,
+) -> Result<(), Box<dyn std::error::Error>> {
     match msg.code {
         1 | 1001 | 1002 | 1003 => {
             //问答
@@ -135,6 +140,46 @@ fn handle_msg(msg: GreetMsg, app: tauri::AppHandle) -> Result<(), Box<dyn std::e
         }
         2 | 3 => {
             handle_greet_text_msg(msg, app);
+            Ok(())
+        }
+
+        121 => {
+            // if msg.content.ends_with(".pdf") {
+            //     let extractor = Extractor::new().set_extract_string_max_length(500_000);
+            //     let file_path = msg.content;
+            //     let (content, _metadata) = extractor.extract_file_to_string(&file_path)?;
+            //     let return_msg = GreetMsg {
+            //         code: msg.code,
+            //         content: content,
+            //     };
+            //     let r = app.emit(BACKEND_MSG_EVENT, return_msg);
+            //     if let Err(e) = r {
+            //         log::error!("发送消息异常:{}", e);
+            //     }
+            //     return Ok(());
+            // }
+
+            let (text_sender, mut text_receiver) = mpsc::channel::<FileText>(1); // 创建通道，设置缓冲区大小
+            let text_sender_arc = Arc::new(text_sender);
+            let code = msg.code;
+            file_text_extractor::spawn_extract_text(msg.content, text_sender_arc).await;
+            while let Some(file_text) = text_receiver.recv().await {
+                log::info!(
+                    "收到文件内容: {}, success: {}, content_length:{}",
+                    file_text.file_path,
+                    file_text.success,
+                    file_text.text.len()
+                );
+                let return_msg = GreetMsg {
+                    code: code,
+                    content: file_text.text,
+                };
+                let r = app.emit(BACKEND_MSG_EVENT, return_msg);
+                if let Err(e) = r {
+                    log::error!("发送消息异常:{}", e);
+                }
+            }
+
             Ok(())
         }
 

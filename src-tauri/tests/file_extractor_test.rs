@@ -7,11 +7,12 @@ mod test {
 
     use std::{fs, sync::Arc};
 
+    use extractous::Extractor;
     use log::info;
-    use tokio::{runtime::Builder, sync::mpsc};
     use rust_tauri_win7_lib::file_scanner::file_extractor::{extract_file, remove_out_dir_all};
-    use rust_tauri_win7_lib::file_scanner::{file_text_extractor, is_compress_file};
     use rust_tauri_win7_lib::file_scanner::file_text_extractor::FileText;
+    use rust_tauri_win7_lib::file_scanner::{file_text_extractor, is_compress_file};
+    use tokio::{runtime::Builder, sync::mpsc};
 
     fn cre_runtime() -> tokio::runtime::Runtime {
         // 创建一个 Tokio 运行时，配置线程池的大小
@@ -65,7 +66,6 @@ mod test {
         let r = cre_runtime();
         let s = rust_common::date::get_sys_timestamp_millis();
         let r = r.block_on(async {
-
             info!("日志初始化完成");
             let (tx, mut rx) = mpsc::channel::<String>(1000); // 创建通道，设置缓冲区大小
 
@@ -160,5 +160,14 @@ mod test {
             count += do_count(o);
         }
         return count;
+    }
+
+    #[test]
+    pub fn test_extractor() {
+        let extractor = Extractor::new().set_extract_string_max_length(500_000);
+        let file_path = "d:\\test.pdf";
+        let (content, metadata) = extractor.extract_file_to_string(file_path).unwrap();
+        println!("{}", content);
+        println!("{:?}", metadata);
     }
 }
