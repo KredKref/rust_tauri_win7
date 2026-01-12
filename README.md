@@ -21,6 +21,8 @@ C:\\Users\\denglibin\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\window
 
 拷贝到项目目录再构建
 
+编译完成，tika的动态库在 build\extractous-0be3c56944cec5a6\out\libs
+
 
 ### win7
 

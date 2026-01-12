@@ -22,7 +22,7 @@ use lazy_static::lazy_static;
 lazy_static! {
 
     //内容提取器， 最长 50_000
-    static ref arc_extractor: Arc<Extractor> = Arc::new(Extractor::new().set_extract_string_max_length(500_000));
+    static ref arc_extractor: Arc<Extractor> = Arc::new(Extractor::new().set_extract_string_max_length(50_000));
 }
 
 /// @Author: DengLibin
@@ -153,7 +153,6 @@ async fn extract_txt(file_path: &str) -> GlobalResult<String> {
 
     let b = is_text_file(file_path).await?;
     if b {
-
         return extract_text_file(file_path).await;
     }
 
@@ -171,7 +170,6 @@ async fn extract_txt(file_path: &str) -> GlobalResult<String> {
     .await;
     return to_global_result(r);
 }
-
 
 ///提取文本文件内容
 async fn extract_text_file(file_path: &str) -> GlobalResult<String> {
