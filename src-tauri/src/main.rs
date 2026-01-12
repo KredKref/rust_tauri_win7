@@ -9,6 +9,7 @@ use tracing_appender::non_blocking::WorkerGuard;
 #[cfg(target_os = "windows")]
 fn bypass_ort_check() {
     // 强制在当前进程内存中注入变量
+
     env::set_var("ORT_SKIP_VERSION_CHECK", "true");
 }
 
