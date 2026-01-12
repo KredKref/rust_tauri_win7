@@ -97,10 +97,10 @@ cargo tauri dev -- --target x86_64-win7-windows-msvc -Zbuild-std
 
 ```sh
 cargo tauri build --bundles nsis  -- --target x86_64-win7-windows-msvc -Zbuild-std
-cargo tauri build --bundles nsis  -- --target i686-win7-windows-msvc -Zbuild-std
 
 
-注意:  -- --target i686-win7-windows-msvc -Zbuild-std 是内部rust的编译参数，编译后的文件在i686-win7-windows-msvc、
+
+注意:  -- --target x86_64-win7-windows-msvc -Zbuild-std 是内部rust的编译参数，编译后的文件在i686-win7-windows-msvc、
 而 --bundles nsis 是tauri的参数，tauri不支持 i686-win7-windows-msvc -Zbuild-std， 所以打包后的bundle中的安装文件是那个的release的
 ```
 
@@ -110,19 +110,12 @@ cargo tauri build --bundles nsis  -- --target i686-win7-windows-msvc -Zbuild-std
 win7打包时设置环境变量：
 ```aiignore
 1. 设置 ONNX Runtime 库文件的位置 (指向包含 .lib 文件的文件夹)
-$env:ORT_LIB_LOCATION = "D:\你的路径\onnxruntime-win-x64-1.15.0\lib"
-
-2. 禁止下载
-$env:ORT_STRATEGY = "prevent_download"
-
-3. 强制动态链接
-$env:ORT_PREFER_DYNAMIC_LINK = "true"
+$env:ORT_LIB_LOCATION = "D:\rust-projects\rust_tauri_win7\src-tauri"
 ```
 只编译不打包, 打包可以使用 nsis对 i686-win7-windows-msvc/release的文件单独打包
 或者直接拷贝出来作为绿色版运行
 ```sh
 
-cargo tauri build --no-bundle -- --target i686-win7-windows-msvc -Zbuild-std
 cargo tauri build --no-bundle -- --target x86_64-win7-windows-msvc  -Zbuild-std
 
 ```

@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { greet_msg } from "./js/greet_msg.js";
-import  listenBackendMsg from "./js/listen_back_end.js";
+import listenBackendMsg from "./js/listen_back_end.js";
 const filePath = ref("");
 const resultText = ref("");
 
@@ -20,7 +20,7 @@ const extractText = () => {
 };
 </script>
 <template>
-    <h2>paddleocr</h2>
+    <h2>全文提取</h2>
     <el-text>文件路径</el-text>
     <el-input
         v-model="filePath"
