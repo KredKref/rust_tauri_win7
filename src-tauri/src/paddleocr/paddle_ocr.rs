@@ -4,6 +4,7 @@
 
 use crate::paddleocr::{det::Det, rec::Rec, TextBlock};
 use std::time::SystemTime;
+use log::info;
 use rust_common::global::{GlobalResult, ToGlobalResult};
 
 ///示例
@@ -47,7 +48,7 @@ pub fn ocr_img_demo(img_path: &str) -> GlobalResult<Vec<TextBlock>> {
     }
 
     let e = get_sys_timestamp_millis();
-    println!("完-----------------------------耗时:{}ms \n", (e - s));
+    info!("完-----------------------------耗时:{}ms \n", (e - s));
     Ok(blocks)
 }
 
