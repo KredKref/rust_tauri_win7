@@ -26,19 +26,19 @@ pub struct PageText {
 }
 
 pub fn get_page_text(pdf_path: &str) -> Result<Vec<PageText>, Box<dyn std::error::Error>> {
-    let pdfium = Pdfium::new(
-        Pdfium::bind_to_library(Pdfium::pdfium_platform_library_name_at_path("./"))?
-    );
+    let pdfium = Pdfium::new(Pdfium::bind_to_library(
+        Pdfium::pdfium_platform_library_name_at_path("./"),
+    )?);
 
     info!("打开pdf:{}", pdf_path);
     // 打开 PDF 文档
-    let mut document: PdfDocument<'_> = pdfium.load_pdf_from_file(pdf_path, None)?;
+    let document: PdfDocument<'_> = pdfium.load_pdf_from_file(pdf_path, None)?;
     info!("打开pdf成功:{}", pdf_path);
 
     let mut page_texts = vec![];
 
-    let mut page_index = 0;
-    for  page in (document.pages_mut()).iter() {
+    let mut page_index = 0_i32;
+    for page in (document.pages()).iter() {
         page_index += 1;
         // 获取文本页对象
         let text_page = page.text()?;
