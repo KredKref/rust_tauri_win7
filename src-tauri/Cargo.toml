@@ -16,6 +16,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+vc-ltl = "=5.3.1"
 
 [dependencies]
 rust_common = { path = "../../rust_common", default-features = false, features = [
@@ -102,3 +103,4 @@ rayon = "=1.10.0"
 # 全文提取
 extractous = "=0.3.0"
 lazy_static = "1.5.0"
+

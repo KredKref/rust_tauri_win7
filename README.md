@@ -38,12 +38,19 @@ webview离线包下载: https://github.com/westinyang/WebView2RuntimeArchive/rel
 解压后放到src-tauri目录，
 tauri.conf配置中指定webview2目录
 
+
 ### 3
 onnx运行环境下载地址 https://github.com/microsoft/onnxruntime
 win7版本 onnxruntime 1.20
 https://github.com/yycmagic/onnxruntime-for-win7
 
+编译时设置 ONNX Runtime 库文件的位置 (指向包含 .lib 文件的文件夹)
+
+```sh
+$env:ORT_LIB_LOCATION = "D:\rust-projects\rust_tauri_win7\src-tauri"
+```
 win7需要安装sp1更新包和vc库，更新包在百度网盘 win7-update-sp1.zip
+
 
 ### rapidocr
 https://github.com/RapidAI/RapidOcrOnnx/releases
@@ -103,30 +110,35 @@ cargo tauri dev -- --target x86_64-win7-windows-msvc -Zbuild-std
 ### 打包：
 
 ```sh
+#指定环境
 cargo tauri build --bundles nsis  -- --target x86_64-win7-windows-msvc -Zbuild-std
-
-
 
 注意:  -- --target x86_64-win7-windows-msvc -Zbuild-std 是内部rust的编译参数，编译后的文件在i686-win7-windows-msvc、
 而 --bundles nsis 是tauri的参数，tauri不支持 i686-win7-windows-msvc -Zbuild-std， 所以打包后的bundle中的安装文件是那个的release的
+
+
+#使用了YY_Thunks 兼容win7 直接构建也可以:
+cargo tauri build --bundles nsis
+
 ```
 
 
-方案2：
-使用了ort（onnx 运行环境）
-win7打包时设置环境变量：
-```aiignore
-1. 设置 ONNX Runtime 库文件的位置 (指向包含 .lib 文件的文件夹)
-$env:ORT_LIB_LOCATION = "D:\rust-projects\rust_tauri_win7\src-tauri"
-```
-只编译不打包, 打包可以使用 nsis对 i686-win7-windows-msvc/release的文件单独打包
-或者直接拷贝出来作为绿色版运行
+## 只构建不打包 
+
+打包可以使用 nsis对 i686-win7-windows-msvc/release的文件单独打包，或者直接拷贝出来作为绿色版运行
+
 ```sh
-
+# 指定环境
 cargo tauri build --no-bundle -- --target x86_64-win7-windows-msvc  -Zbuild-std
 
+#使用了YY_Thunks 兼容win7 直接构建也可以:
+cargo tauri build --no-bundle 
+
 ```
 
 
-linux下编译运行设置动态库目录:
+
+
+
+linux下编译运行设置动态库目录(依赖libRapidOcrOnnx.so):
 export LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH
