@@ -7,7 +7,6 @@ use crate::llm::{gui_ji, huo_shan, ollama, ChatParam, Message};
 use rust_common::http::HttpClient;
 use serde::{Deserialize, Serialize};
 
-use crate::component::rapid_ocr;
 use crate::component::rapid_ocr::RapidOcr;
 use crate::paddleocr::paddle_ocr;
 use crate::{embed, u_search};
