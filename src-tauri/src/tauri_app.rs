@@ -7,12 +7,16 @@ use crate::llm::{gui_ji, huo_shan, ollama, ChatParam, Message};
 use rust_common::http::HttpClient;
 use serde::{Deserialize, Serialize};
 
+use crate::component::rapid_ocr;
+use crate::component::rapid_ocr::RapidOcr;
 use crate::paddleocr::paddle_ocr;
 use crate::{embed, u_search};
+use rust_common::any_result::{AnyResult, ToAnyResult};
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::{Emitter, Manager, WebviewWindow};
 use tokio::sync::mpsc;
+use tokio::task;
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -81,17 +85,47 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
             let _ = u_search::demo::query_demo();
             "success".to_string()
         }
-        //ocr测试
+        //rapidocr测试
         120 => {
-            let r = paddle_ocr::ocr_img_demo(&greet_msg.content);
+            let path = greet_msg.content.clone();
+            let r = task::spawn_blocking(move||{
+                rapid_ocr_demo(path)
+            }).await;
             match r {
-                Ok(res) => serde_json::to_string_pretty(&res).unwrap_or("转json失败".into()),
+                Ok(result)=>{
+                    result.unwrap_or_else(|e|e.to_string())
+                }
+                Err(e)=>{
+                    e.to_string()
+                }
+            }
+        }
+        //ocr测试2
+        121 => {
+            let path = greet_msg.content.clone();
+            let r = task::spawn_blocking(move||{
+                paddle_ocr::ocr_img_demo(&path)
+            }).await;
+            match r {
+                Ok(res) => {
+                    match res {
+                        Ok(vecs)=>{
+                            serde_json::to_string_pretty(&vecs).unwrap_or("转json失败".into())
+                        },
+                        Err(e) => e.to_string(),
+                    }
+                },
                 Err(e) => e.to_string(),
             }
         }
 
         _ => "".into(),
     }
+}
+
+fn rapid_ocr_demo(img_path: String) -> AnyResult<String> {
+    let rapid_ocr = RapidOcr::new().to_any_result()?;
+    rapid_ocr.do_ocr(img_path.as_str()).to_any_result()
 }
 
 //js端调用: let res = await invoke("greet_msg", { jsonMsg: msg });

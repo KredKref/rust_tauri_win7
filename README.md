@@ -26,23 +26,28 @@ C:\\Users\\denglibin\\.cargo\\registry\\src\\rsproxy.cn-e3de039b2554c837\\window
 
 ### win7
 
+### 1
 pdfium-render 要 pdfium库 pdfium.dll(so)
 下载地址:https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium/6555
 使用107版本
 
+### 2
 webview离线包下载: https://github.com/westinyang/WebView2RuntimeArchive/releases?page=3
 使用107版本兼容win7
 
 解压后放到src-tauri目录，
 tauri.conf配置中指定webview2目录
 
-
+### 3
 onnx运行环境下载地址 https://github.com/microsoft/onnxruntime
-
 win7版本 onnxruntime 1.20
 https://github.com/yycmagic/onnxruntime-for-win7
 
 win7需要安装sp1更新包和vc库，更新包在百度网盘 win7-update-sp1.zip
+
+### rapidocr
+https://github.com/RapidAI/RapidOcrOnnx/releases
+下载1.2.0版本 兼容win7
 
 
 
@@ -121,3 +126,7 @@ $env:ORT_LIB_LOCATION = "D:\rust-projects\rust_tauri_win7\src-tauri"
 cargo tauri build --no-bundle -- --target x86_64-win7-windows-msvc  -Zbuild-std
 
 ```
+
+
+linux下编译运行设置动态库目录:
+export LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH
