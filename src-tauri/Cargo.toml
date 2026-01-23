@@ -104,3 +104,9 @@ rayon = "=1.10.0"
 extractous = "=0.3.0"
 lazy_static = "1.5.0"
 
+
+windows = { version = "=0.61.3", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Accessibility",
+] }

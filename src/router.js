@@ -9,6 +9,7 @@ import SuperDoc from "./SuperDoc.vue";
 import Embed from "./Embed.vue";
 import Ocr from "./Ocr.vue";
 import ExtractText from "./ExtractText.vue";
+import EmbedWord from "./EmbedWord.vue";
 const MainContainer = () => import("./MainContainer.vue");
 
 // 定义路由
@@ -98,6 +99,10 @@ const routes = [
         },
       },
     ],
+  },
+  {
+    path: "/embedWord",
+    component: EmbedWord,
   },
 ];
 

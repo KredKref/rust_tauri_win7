@@ -13,9 +13,13 @@ use crate::{embed, u_search};
 use rust_common::any_result::{AnyResult, ToAnyResult};
 use std::sync::Arc;
 use std::time::Duration;
+use log::error;
 use tauri::{Emitter, Manager, WebviewWindow};
 use tokio::sync::mpsc;
 use tokio::task;
+use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
+use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetWindowLongW, SendMessageW, SetParent, SetWindowLongW, SetWindowPos, GWL_STYLE, SWP_FRAMECHANGED, SWP_NOZORDER, SWP_SHOWWINDOW, WINDOW_STYLE, WM_NCACTIVATE, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN, WS_POPUP, WS_THICKFRAME};
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -120,6 +124,59 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
 
         _ => "".into(),
     }
+}
+
+// 嵌入word
+#[tauri::command]
+async fn embed_word(window: tauri::Window) -> Result<(), String> {
+    // 1. 获取 Tauri 窗口的句柄
+    let main_hwnd = HWND(window.hwnd().map_err(|_| "无法获取主窗口句柄")?.0 as _);
+
+    unsafe {
+        // 2. 查找 Word 窗口 (类名 OPUSAPP)
+        // 注意：运行此函数前请确保 Word 已经打开
+        let word_hwnd_r = FindWindowW(windows::core::w!("OPUSAPP"), None);
+        if  word_hwnd_r.is_err() {
+            error!("{}",word_hwnd_r.unwrap_err());
+            return Err("未找到运行中的 Word 窗口，请先打开 Word".into());
+        }
+        let word_hwnd = word_hwnd_r.unwrap();
+
+        // 1. 获取当前样式并包装成 WINDOW_STYLE 类型
+        let current_raw = GetWindowLongW(word_hwnd, GWL_STYLE) as u32;
+        let current_style = WINDOW_STYLE(current_raw);
+        // 3. 修改样式：去除标题栏、边框、调整为子窗口模式
+        // GWL_STYLE 决定了窗口的外观
+        // 2. 使用位运算进行组合
+        // 这里的 ! 是对 WINDOW_STYLE 类型的取反
+        let new_style = (current_style & !WS_CAPTION & !WS_THICKFRAME & !WS_BORDER & !WS_POPUP) | WS_CHILD;
+        // 3. 转回 i32 传给系统
+        SetWindowLongW(word_hwnd, GWL_STYLE, new_style.0 as i32);
+
+        // 获取 Tauri 窗口样式并添加 WS_CLIPCHILDREN
+        let main_style = GetWindowLongW(main_hwnd, GWL_STYLE) as u32;
+        SetWindowLongW(main_hwnd, GWL_STYLE, (main_style | WS_CLIPCHILDREN.0) as i32);
+
+        // 4. 关键：改变父容器
+        SetParent(word_hwnd, Some(main_hwnd)).unwrap();
+
+        // 5. 初始布局：占据左侧 50%
+        let size = window.inner_size().unwrap();
+        SetWindowPos(
+            word_hwnd,
+            Some(HWND(0 as _)),
+            0,
+            0,
+            (size.width / 2) as i32,
+            size.height as i32,
+            SWP_NOZORDER | SWP_SHOWWINDOW | SWP_FRAMECHANGED,
+        ).map_err(|e| e.to_string()).unwrap();
+
+        // 在 SetWindowPos 之后调用
+        SetFocus(Some(word_hwnd)).unwrap();
+        SendMessageW(word_hwnd, WM_NCACTIVATE, Some(WPARAM(1)), Some(LPARAM(-1)));
+    }
+    Ok(())
 }
 
 fn rapid_ocr_demo(img_path: String) -> AnyResult<String> {
@@ -325,9 +382,10 @@ pub fn run() {
             }
             start_timer(window.clone());
 
+
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![greet, greet_msg, greet_content])
+        .invoke_handler(tauri::generate_handler![greet, greet_msg, greet_content, embed_word])
         .run(tauri::generate_context!())
         .expect("error while running tauri application")
 }

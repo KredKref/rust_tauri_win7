@@ -77,6 +77,12 @@
                 </el-icon>
                 <span>提全文</span>
             </el-menu-item>
+          <el-menu-item index="7" @click="embedWord">
+                <el-icon>
+                    <DataLine />
+                </el-icon>
+                <span>EmbedWord</span>
+            </el-menu-item>
         </el-menu>
     </div>
 </template>
@@ -135,6 +141,9 @@ const ocr = () => {
 };
 const extractText = () => {
     router.replace("/extractText");
+};
+const embedWord = () => {
+    router.replace("/embedWord");
 };
 </script>
 <style scoped>
