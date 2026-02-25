@@ -56,52 +56,21 @@ rand = "=0.9.2"
 chrono = { version = "0.4.42"}
 chrono-tz = { version = "0.9.0"}
 
-#依赖2.0.0-rc.9 包装onnxruntime 1.20
-fastembed = "=4.9.1"
 
-#onnx 模型运行环境 paddleocr, 转向量都要用到该运行库
-#默认 copy-dylibs把库打包到exe中  换成 load-dynamic， 手动下载dll放到编译后的exe所在目录
-#onnx运行环境下载地址 https://github.com/microsoft/onnxruntime
-##包装onnxruntime 1.22
-#ort = { version = "=2.0.0-rc.10", default-features = false, features = ["download-binaries", "load-dynamic", "ndarray", "std", "tracing"] }
-
-#包装onnxruntime 1.20
-# 支持win7版本: https://github.com/yycmagic/onnxruntime-for-win7
-ort = { version = "=2.0.0-rc.9", default-features = false, features = ["load-dynamic", "ndarray", "half"] }
-
-#向量库
-#lancedb 需要cpu有avx2指令 老旧cpu不支持，可以存储和建索引，不能检索
-#lancedb = { version = "=0.22.3", default-features = false }
-#lzma-sys = { version = "*", features = ["static"] }
-#ahash = "=0.8.12"
-#arrow = "=56.2.0"
-#arrow-array = "=56.2.0"
-#arrow-schema = "=56.2.0"
-#futures = "0.3.31"
 
 snowflaker = "0.3.6"
 
 encoding = { version = "0.2.33" }
 
-#pdfium库，下载地址：https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium/6555  107版，支持win7
-pdfium-render = "=0.8.22"
-image = "0.25.6"
 
-
-imageproc = "0.25"
-ndarray = "0.16"
 thiserror = "1.0.56"
 half = "=2.4.1"
 icu_provider = "=1.5.0"
 
 image-webp = "=0.2.0"
 bitstream-io = "=2.3.0"
-#向量库
-usearch = "2.23.0"
-num_cpus = "1.17.0"
-rayon = "=1.10.0"
-# 全文提取
-extractous = "=0.3.0"
+
+
 lazy_static = "1.5.0"
 
 
@@ -109,4 +78,5 @@ windows = { version = "=0.61.3", features = [
     "Win32_Foundation",
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Accessibility",
+    "Win32_System_Com", "Win32_System_Ole"
 ] }

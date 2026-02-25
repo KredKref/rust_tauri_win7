@@ -44,45 +44,8 @@
                 </el-sub-menu>
             </el-sub-menu>
 
-            <el-menu-item index="2" @click="llmMenu">
-                <el-icon>
-                    <ChatLineRound />
-                </el-icon>
-                <span>大模型对话</span>
-            </el-menu-item>
 
-            <el-menu-item index="3" @click="superDoc">
-                <el-icon>
-                    <document />
-                </el-icon>
-                <span>SuperDoc</span>
-            </el-menu-item>
 
-            <el-menu-item index="4" @click="embed">
-                <el-icon>
-                    <DataLine />
-                </el-icon>
-                <span>文本转向量</span>
-            </el-menu-item>
-
-            <el-menu-item index="5" @click="ocr">
-                <el-icon>
-                    <DataLine />
-                </el-icon>
-                <span>ocr</span>
-            </el-menu-item>
-            <el-menu-item index="6" @click="extractText">
-                <el-icon>
-                    <DataLine />
-                </el-icon>
-                <span>提全文</span>
-            </el-menu-item>
-          <el-menu-item index="7" @click="embedWord">
-                <el-icon>
-                    <DataLine />
-                </el-icon>
-                <span>EmbedWord</span>
-            </el-menu-item>
         </el-menu>
     </div>
 </template>
@@ -111,9 +74,7 @@ const handleOpen = (key, keyPath) => {
 const handleClose = (key, keyPath) => {
     console.log(key, keyPath);
 };
-const llmMenu = () => {
-    router.replace("/LlmChat");
-};
+
 const homePage = () => {
     router.replace("/");
 };
@@ -133,18 +94,8 @@ const superDoc = () => {
 const nowTime = () => {
     router.replace("/nowTime");
 };
-const embed = () => {
-    router.replace("/embed");
-};
-const ocr = () => {
-    router.replace("/ocr");
-};
-const extractText = () => {
-    router.replace("/extractText");
-};
-const embedWord = () => {
-    router.replace("/embedWord");
-};
+
+
 </script>
 <style scoped>
 .menu {

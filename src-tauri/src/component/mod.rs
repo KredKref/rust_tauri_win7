@@ -5,5 +5,4 @@
  pub mod comp_7z;
  pub mod cmd;
  pub mod rust_c;
- pub mod comp_pdfium;
- pub mod rapid_ocr;
+
