@@ -5,4 +5,5 @@
  pub mod comp_7z;
  pub mod cmd;
  pub mod rust_c;
+ pub mod data_analysis;
 

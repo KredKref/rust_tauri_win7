@@ -44,7 +44,12 @@
                 </el-sub-menu>
             </el-sub-menu>
 
-
+          <el-menu-item index="2" @click="dataAnalysis">
+            <el-icon>
+              <DataAnalysis/>
+            </el-icon>
+            <span>DataAnalysis</span>
+          </el-menu-item>
 
         </el-menu>
     </div>
@@ -52,11 +57,11 @@
 
 <script lang="js" setup>
 import {
-    ChatLineRound,
-    DataLine,
-    Document,
-    House,
-    Setting,
+  ChatLineRound, DataAnalysis,
+  DataLine,
+  Document,
+  House,
+  Setting,
 } from "@element-plus/icons-vue";
 import router from "./router.js";
 
@@ -93,6 +98,9 @@ const superDoc = () => {
 
 const nowTime = () => {
     router.replace("/nowTime");
+};
+const dataAnalysis = () => {
+    router.replace("/dataAnalysis");
 };
 
 

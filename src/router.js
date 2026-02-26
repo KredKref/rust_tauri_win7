@@ -10,6 +10,7 @@ import Embed from "./Embed.vue";
 import Ocr from "./Ocr.vue";
 import ExtractText from "./ExtractText.vue";
 import EmbedWord from "./EmbedWord.vue";
+import DataAnalysis from "./DataAnalysis.vue";
 const MainContainer = () => import("./MainContainer.vue");
 
 // 定义路由
@@ -96,6 +97,13 @@ const routes = [
         component: ExtractText,
         meta: {
           title: "ExtractText",
+        },
+      },{
+        path: "dataAnalysis",
+        name: "DataAnalysis",
+        component: DataAnalysis,
+        meta: {
+          title: "DataAnalysis",
         },
       },
     ],

@@ -7,16 +7,16 @@ use rust_common::http::HttpClient;
 use serde::{Deserialize, Serialize};
 
 
-use rust_common::any_result::{AnyResult, ToAnyResult};
+use rust_common::any_result::{ToAnyResult};
 use std::sync::Arc;
 use std::time::Duration;
 use log::error;
 use tauri::{Emitter, Manager, WebviewWindow};
-use tokio::sync::mpsc;
-use tokio::task;
+
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetWindowLongW, SendMessageW, SetParent, SetWindowLongW, SetWindowPos, GWL_STYLE, SWP_FRAMECHANGED, SWP_NOZORDER, SWP_SHOWWINDOW, WINDOW_STYLE, WM_NCACTIVATE, WS_BORDER, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN, WS_POPUP, WS_THICKFRAME};
+use crate::component::data_analysis::analysis_json_data;
 
 const BACKEND_MSG_EVENT: &str = "BACKEND_MSG";
 
@@ -52,6 +52,7 @@ async fn greet_content(greet_msg: GreetMsg) -> String {
         //日期转时间戳
         106 => ((rust_common::date::timestr2date(&greet_msg.content).unwrap_or(0_i64)) / 1000)
             .to_string(),
+
 
         _ => "".into(),
     }
@@ -154,6 +155,10 @@ async fn handle_msg(
             handle_greet_text_msg(msg, app);
             Ok(())
         }
+        107=>{
+            data_analysis(msg, app);
+            Ok(())
+        }
 
         _ => Ok(()),
     }
@@ -164,6 +169,21 @@ fn handle_greet_text_msg(msg: GreetMsg, app: tauri::AppHandle) {
         let msg = GreetMsg {
             code: msg.code,
             content: "ok".to_string(),
+        };
+        let r = app.emit(BACKEND_MSG_EVENT, msg);
+        if let Err(e) = r {
+            log::error!("发送消息异常:{}", e);
+        }
+    });
+}
+
+//数据分析
+fn data_analysis(msg: GreetMsg, app: tauri::AppHandle){
+
+    let _r = analysis_json_data(|s|{
+        let msg = GreetMsg {
+            code: msg.code,
+            content: s.to_string()
         };
         let r = app.emit(BACKEND_MSG_EVENT, msg);
         if let Err(e) = r {

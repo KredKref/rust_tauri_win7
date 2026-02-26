@@ -3,7 +3,7 @@ name = "rust_tauri_win7"
 version = "0.1.0"
 description = "A Tauri App"
 authors = ["you"]
-edition = "2021"
+edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -23,7 +23,6 @@ rust_common = { path = "../../rust_common", default-features = false, features =
     "tracing_log",
     "date",
     "http_",
-    "office_text_extractor",
     "markdown_parse",
     "url_code",
     "tokio_file",
@@ -48,31 +47,12 @@ serde_json = "=1.0.148"
 tokio = { version = "=1.48.0", features = ["full"] }
 futures-util = { version = "=0.3.31" }
 tokio-util = { version = "=0.7.17" }
-idna_adapter = "=1.2.1"
-litemap = "=0.8.1"
-zerofrom="=0.1.6"
-rand = "=0.9.2"
-
-chrono = { version = "0.4.42"}
-chrono-tz = { version = "0.9.0"}
 
 
+rfd = "0.17.2"
 
-snowflaker = "0.3.6"
-
-encoding = { version = "0.2.33" }
-
-
-thiserror = "1.0.56"
-half = "=2.4.1"
-icu_provider = "=1.5.0"
-
-image-webp = "=0.2.0"
-bitstream-io = "=2.3.0"
-
-
-lazy_static = "1.5.0"
-
+memmap2 = "0.9.10"
+rayon = "1.11.0"
 
 windows = { version = "=0.61.3", features = [
     "Win32_Foundation",
